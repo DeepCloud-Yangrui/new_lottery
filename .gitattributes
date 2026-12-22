@@ -6,3 +6,4 @@ docs/superpowers/plans/** text eol=lf
 *.tsx text eol=lf
 *.ts text eol=lf
 *.css text eol=lf
+folk_dlt/vendor/** -text whitespace=cr-at-eol

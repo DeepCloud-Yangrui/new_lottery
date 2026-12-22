@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>一日一卦 · 本命与梅花推演</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="flower" viewBox="0 0 32 32">
+      <g fill="currentColor">
+        <ellipse cx="16" cy="8.3" rx="5.1" ry="6"/>
+        <ellipse cx="16" cy="8.3" rx="5.1" ry="6" transform="rotate(72 16 16)"/>
+        <ellipse cx="16" cy="8.3" rx="5.1" ry="6" transform="rotate(144 16 16)"/>
+        <ellipse cx="16" cy="8.3" rx="5.1" ry="6" transform="rotate(216 16 16)"/>
+        <ellipse cx="16" cy="8.3" rx="5.1" ry="6" transform="rotate(288 16 16)"/>
+      </g>
+      <circle cx="16" cy="16" r="4" fill="#b04836"/>
+      <circle cx="16" cy="16" r="1.5" fill="currentColor"/>
+    </symbol>
+    <symbol id="help" viewBox="0 0 24 24"><path d="M12 5Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 1v15"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2l9 4v5q0 7-9 11-9-4-9-11V6zM8 12l3 3 5-6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+  </svg>
+  <header class="wrap top">
+    <div class="brand"><span class="seal"><svg><use href="#flower"/></svg></span><h1>一日一卦</h1><span class="tag">梅花易数 · 紫微斗数</span></div>
+    <div class="toolbar">
+      <span class="offline"><svg class="icon"><use href="#shield"/></svg> 离线运行</span>
+      <button id="helpBtn" class="link"><svg class="icon"><use href="#help"/></svg> 使用说明</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="landscape" aria-label="今日卦象">
+      <div id="today"></div>
+      <button class="link" id="castBtn">查看起卦过程 <svg class="icon"><use href="#arrow"/></svg></button>
+    </section>
+    <div class="layout">
+      <section class="card profile">
+        <div class="heading"><h2>本命排盘</h2><button id="reset" class="link quiet">清空资料</button></div>
+        <form autocomplete="off" id="profile" novalidate>
+          <fieldset class="seg timeMode">
+            <legend>出生时间口径</legend>
+            <label><input type="radio" name="mode" value="solar" checked>真太阳时</label>
+            <label><input type="radio" name="mode" value="clock">北京时间</label>
+          </fieldset>
+          <div class="pair">
+            <label>公历出生日期<input type="date" id="birth" min="1901-01-01" required></label>
+            <label>出生时间<input type="time" id="clock" required></label>
+          </div>
+          <div class="pair">
+            <label>出生地东经 <span class="muted" id="optional"></span>
+              <span class="degree"><input id="longitude" inputmode="decimal" maxlength="12" placeholder="输入十进制度数"><span>°</span></span>
+            </label>
+            <div><span>排盘性别</span>
+              <fieldset class="seg gender">
+                <legend>排盘性别</legend>
+                <label><input type="radio" name="gender" value="男" checked>男</label>
+                <label><input type="radio" name="gender" value="女">女</label>
+              </fieldset>
+            </div>
+          </div>
+          <label>参考八字 <span class="muted">选填，仅用于核对</span>
+            <input type="text" id="reference" maxlength="28" placeholder="年柱　月柱　日柱　时柱" spellcheck="false">
+          </label>
+          <div class="hint">出生时间填写东八区钟表时间，夏令时关闭。</div>
+          <p id="error" role="alert" hidden></p>
+          <button class="primary" type="submit">排本命盘 <svg class="icon"><use href="#arrow"/></svg></button>
+        </form>
+      </section>
+
+      <section class="card result" id="result" aria-label="推演结果">
+        <noscript>请使用支持 JavaScript 的浏览器打开本地文件。</noscript>
+        <div id="content" aria-live="polite"></div>
+      </section>
+    </div>
+    <footer><span>仅供民俗娱乐，不作为购彩依据。自定取数规则没有提高中奖概率的证据。</span><span id="scheduleNote"></span></footer>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialogTitle">
+    <div class="heading"><h2 id="dialogTitle"></h2><button class="close" aria-label="关闭">×</button></div>
+    <div id="dialogBody"></div>
+  </dialog>
+  <script src="vendor/lunar.js"></script>
+  <script src="vendor/iztro.min.js"></script>
+  <script src="chart.js"></script>
+  <script src="numbers.js"></script>
+  <script src="schedule.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
