@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 925" width="1440" height="925" role="img" aria-labelledby="title desc">
+  <title id="title">大乐透研究台 · 重新训练页面设计稿</title>
+  <desc id="desc">演示从十一月起的四期占位数据中勾选前两期，在保留原模型的前提下训练一个新版本。右侧展示训练参数和提交前检查。没有使用真实开奖结果。</desc>
+  <defs>
+    <linearGradient id="canvas" x2="100%" y2="70%"><stop stop-color="#0b1729"/><stop offset="1" stop-color="#080e1b"/></linearGradient>
+    <linearGradient id="hero" x2="100%" y2="0%"><stop stop-color="#102b3c"/><stop offset="1" stop-color="#171e39"/></linearGradient>
+    <linearGradient id="action"><stop stop-color="#62f0d4"/><stop offset="1" stop-color="#69dfea"/></linearGradient>
+    <pattern id="grid" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0V23" fill="none" stroke="#a7cff6" stroke-opacity=".06"/></pattern>
+    <g id="yes"><rect x="0" y="-13" width="18" height="18" rx="5" fill="#5ee7cd"/><path d="M4 -4l3 3 7-7" fill="none" stroke="#0c2630" stroke-width="2.3" stroke-linecap="round"/></g>
+    <g id="no"><rect x="0" y="-13" width="18" height="18" rx="5" fill="#101d31" stroke="#637791" stroke-width="1.5"/></g>
+    <g id="lock" stroke="#70e9d3" stroke-width="1.7" fill="none"><rect x="0" y="-8" width="14" height="11" rx="3"/><path d="M3-8v-3a4 4 0 0 1 8 0v3M7-4v3"/></g>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;font-size:16px;fill:#ebf4ff}
+      .big{font-size:30px;font-weight:700}.h{font-size:20px;font-weight:700}.bold{font-weight:700}
+      .sub{fill:#9fb2ce;font-size:15px}.tiny{font-size:13px;fill:#93abc7}.green{fill:#66ead1}.blue{fill:#a1b4ff}
+      .mono{font-family:Consolas,"Courier New",monospace;letter-spacing:.5px}.panel{fill:#101c30;stroke:#263851}
+      .stroke{stroke:#283b53;stroke-width:1}.icon{stroke:#8ea7c6;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+  </defs>
+  <rect width="1440" height="925" fill="url(#canvas)"/>
+  <path fill="#0c1525" d="M0 0h212v925H0z"/><path d="M212 0v925M212 73h1228" class="stroke"/>
+  <g transform="translate(29 36)" fill="none" stroke="#67ead5" stroke-width="2">
+    <ellipse rx="18" ry="8" transform="rotate(-40)"/><ellipse rx="18" ry="8" transform="rotate(40)"/><circle r="3" fill="#67ead5"/>
+  </g>
+  <text x="58" y="43" class="h">大乐透研究台</text>
+  <text x="24" y="110" class="tiny mono">WORKSPACE   /   01</text>
+  <g class="icon"><path d="M28 143h7v7h-7zM39 143h7v7h-7zM28 154h7v7h-7zM39 154h7v7h-7z"/>
+    <ellipse cx="37" cy="198" rx="9" ry="4"/><path d="M28 198v12c0 5 18 5 18 0v-12M28 204c0 5 18 5 18 0"/>
+    <rect x="28" y="249" width="18" height="17" rx="3"/><path d="M33 246v6m8-6v6m-13 4h18M28 376v-10m8 10v-18m8 18v-14"/>
+  </g>
+  <text x="61" y="158" class="sub">研究概览</text><text x="61" y="211" class="sub">数据同步</text><text x="61" y="264" class="sub">开奖历史</text>
+  <rect x="14" y="287" width="184" height="46" rx="9" fill="#10313d"/><rect x="14" y="299" width="3" height="22" rx="2" fill="#66ead1"/>
+  <path d="M28 306h18m-18 9h18" stroke="#66ead1" stroke-width="2"/><circle cx="34" cy="306" r="3" fill="#66ead1"/><circle cx="40" cy="315" r="3" fill="#66ead1"/>
+  <text x="61" y="316" class="green bold">重新训练</text><text x="61" y="372" class="sub">版本与评估</text>
+  <path d="M22 798h164" class="stroke"/><use href="#lock" x="26" y="835"/><text x="50" y="835" class="sub">私有研究环境</text>
+  <text x="26" y="875" class="tiny">仅模拟 · 无购彩功能</text>
+  <text x="248" y="44" class="sub">模型实验室　 /　 重新训练</text>
+  <rect x="1128" y="20" width="270" height="34" rx="17" fill="#262749" stroke="#494770"/><text x="1263" y="42" text-anchor="middle" class="blue" style="font-size:14px">静态设计稿　·　以下均为演示数据</text>
+  <text x="248" y="132" class="big">创建训练版本</text>
+  <text x="248" y="165" class="sub">选择要加入的新期次，调整参数。原始模型和测试记录会一直保留。</text>
+  <g transform="translate(1102 128)"><circle cx="0" cy="0" r="13" fill="#62e9ce"/><text y="5" text-anchor="middle" style="font-size:14px;fill:#102a36">1</text>
+    <text x="22" y="6" class="green">配置</text><path d="M67 0h34m76 0h34" stroke="#415372"/><circle cx="117" r="13" fill="#22324b"/><text x="117" y="5" text-anchor="middle" class="sub">2</text><text x="138" y="6" class="sub">确认</text>
+    <circle cx="227" r="13" fill="#22324b"/><text x="227" y="5" text-anchor="middle" class="sub">3</text><text x="248" y="6" class="sub">训练</text></g>
+  <rect x="248" y="195" width="1150" height="166" rx="16" fill="url(#hero)" stroke="#2a465e"/>
+  <rect x="248" y="195" width="1150" height="166" rx="16" fill="url(#grid)"/>
+  <use href="#lock" x="277" y="236"/><text x="303" y="236" class="bold">原始训练集已锁定</text>
+  <text x="1370" y="236" text-anchor="end" class="sub">按官方开奖日划分　·　北京时间</text>
+  <text x="278" y="280" class="sub">截至 2026-10-31</text><text x="816" y="280" class="green">已选 2 期</text><text x="1111" y="280" class="blue">剩余 2 期可比较</text>
+  <rect x="278" y="295" width="499" height="12" rx="5" fill="#3986a0"/>
+  <path d="M791 264v62" stroke="#d0e2ef" stroke-dasharray="3 4" stroke-opacity=".75"/>
+  <g fill="#63e9d1"><rect x="805" y="295" width="131" height="12" rx="5"/><rect x="947" y="295" width="131" height="12" rx="5"/></g>
+  <g fill="#899af5"><rect x="1089" y="295" width="131" height="12" rx="5"/><rect x="1231" y="295" width="131" height="12" rx="5"/></g>
+  <text x="278" y="337" class="tiny">B0　原版保持不变</text><text x="805" y="337" class="tiny">2026-11-01 起默认预留，只有勾选的期次才会加入新版本</text>
+  <rect x="248" y="385" width="715" height="431" rx="16" class="panel"/>
+  <text x="276" y="426" class="h">选择新增期次</text>
+  <rect x="695" y="401" width="156" height="36" rx="8" fill="#193849"/><text x="773" y="425" text-anchor="middle" class="green" style="font-size:15px">按时间连续选择</text>
+  <text x="911" y="425" text-anchor="middle" class="sub">清空</text>
+  <text x="276" y="462" class="sub">默认隐藏开奖号码，避免根据开奖结果挑选训练样本。</text>
+  <rect x="268" y="484" width="675" height="39" rx="6" fill="#19283e"/>
+  <text x="318" y="509" class="tiny">预留期次</text><text x="533" y="509" class="tiny">开奖号码</text><text x="735" y="509" class="tiny">在新版本中的用途</text>
+  <rect x="268" y="524" width="675" height="104" rx="6" fill="#102f3a"/>
+  <path d="M268 576h675M268 628h675M268 680h675M268 732h675" class="stroke"/>
+  <use href="#yes" x="282" y="555"/><use href="#yes" x="282" y="607"/><use href="#no" x="282" y="659"/><use href="#no" x="282" y="711"/>
+  <text x="318" y="555">11 月起第 1 期</text><text x="318" y="607">11 月起第 2 期</text>
+  <text x="318" y="659">11 月起第 3 期</text><text x="318" y="711">11 月起第 4 期</text>
+  <g class="sub"><text x="533" y="555" class="sub">•••••　••</text><text x="533" y="607" class="sub">•••••　••</text><text x="533" y="659" class="sub">•••••　••</text><text x="533" y="711" class="sub">•••••　••</text></g>
+  <text x="735" y="555" class="green">加入训练</text><text x="735" y="607" class="green">加入训练</text><text x="735" y="659" class="blue">留作测试</text><text x="735" y="711" class="blue">留作测试</text>
+  <text x="277" y="782" class="sub">新版本从第 3 期开始比较。训练结束后，测试结果仍会隐藏。</text>
+  <rect x="986" y="385" width="412" height="431" rx="16" class="panel"/>
+  <text x="1014" y="426" class="h">训练参数</text><text x="1371" y="425" text-anchor="end" class="green" style="font-size:15px">恢复默认</text>
+  <text x="1014" y="463" class="sub">多因子逻辑回归　·　共享权重</text>
+  <path d="M1014 485h356M1014 699h356" class="stroke"/>
+  <text x="1014" y="524">正则化参数 C</text><rect x="1280" y="499" width="90" height="33" rx="6" fill="#0a1425" stroke="#344b61"/><text x="1325" y="522" text-anchor="middle" class="mono">0.1</text>
+  <path d="M1015 555h354" stroke="#32465e" stroke-width="5" stroke-linecap="round"/><path d="M1015 555h118" stroke="#66ead1" stroke-width="5" stroke-linecap="round"/><circle cx="1133" cy="555" r="7" fill="#66ead1"/>
+  <text x="1014" y="589" class="tiny">数值越小，对复杂权重的限制越强。</text>
+  <text x="1014" y="633">最多迭代次数</text><rect x="1280" y="609" width="90" height="33" rx="6" fill="#0a1425" stroke="#344b61"/><text x="1325" y="632" text-anchor="middle" class="mono">500</text>
+  <text x="1014" y="679">启用 3 项因子交互</text><rect x="1327" y="661" width="43" height="23" rx="12" fill="#5ee7cd"/><circle cx="1358" cy="672.5" r="8.5" fill="#11313b"/>
+  <text x="1014" y="736" class="sub">输入因子</text><text x="1370" y="736" text-anchor="end" class="bold">15 项基础 + 3 项交互</text>
+  <rect x="1014" y="758" width="356" height="38" rx="8" fill="#172b40" stroke="#304b61"/><text x="1192" y="783" text-anchor="middle" class="green">调整因子与高级参数</text>
+  <text x="249" y="859" class="bold">将创建独立的实验版本</text><text x="249" y="889" class="sub">勾选只会更新预览。确认清单后才会提交到研究服务器。</text>
+  <text x="1087" y="877" text-anchor="middle" class="sub">取消</text>
+  <rect x="1165" y="843" width="233" height="54" rx="11" fill="url(#action)"/><text x="1281" y="877" text-anchor="middle" style="fill:#0c2631;font-size:17px;font-weight:700">检查并确认训练　→</text>
+</svg>

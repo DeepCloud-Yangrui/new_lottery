@@ -1,0 +1,19 @@
+{
+  "protocol": "V5-20261218",
+  "v4_config_sha256": "34137056d94ee7ebb7c9cea63fc30f94550292c79694d2c4ced7dd51894756d9",
+  "v4_manifest_sha256": "83f8d9bfebf1ab8e898b5a32d8c560224d9be6560c432f4ecdefe53a37104233",
+  "periods": [7001, 26042, 2860],
+  "rounds": 9999,
+  "tail_counts": [1, 81, 6477],
+  "family": [595, 8],
+  "alpha": 0.05,
+  "fractions": [0.25, 0.5, 1.0],
+  "primary": 0.5,
+  "power": 0.8,
+  "max_n": 20000,
+  "wait_cap": 450,
+  "seconds": 3600,
+  "threads": 4,
+  "bytes": 536870912,
+  "registration": false
+}

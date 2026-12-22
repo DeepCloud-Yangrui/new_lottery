@@ -32,6 +32,8 @@ C. ``BASIC_AMOUNT`` 基础档：官方数据未覆盖的未来期次使用，
 from __future__ import annotations
 
 import os
+import csv
+from decimal import Decimal
 from typing import Dict, Optional, Tuple
 
 Condition = Tuple[int, int]
@@ -149,6 +151,8 @@ class OfficialSnapshot:
 
     def __init__(self, draws_csv=None, levels_csv=None):
         self.ok = False
+        self.exact_amounts = {}
+        self.explicit = bool(draws_csv and levels_csv)
         self.levels: Dict[Tuple[int, str], Tuple[Optional[float], Optional[float]]] = {}
         self.pool_after: Dict[int, float] = {}
         self.dates: Dict[int, str] = {}
@@ -173,6 +177,15 @@ class OfficialSnapshot:
                 pass
         self.issues = sorted(self.pool_after)
         lv = pd.read_csv(levels_csv)
+        if self.explicit:
+            with open(levels_csv, encoding="utf-8-sig", newline="") as f:
+                for row in csv.DictReader(f):
+                    key = (int(row["issue"]), row["level"])
+                    if key in self.exact_amounts:
+                        raise ValueError(f"duplicate prize record {key}")
+                    value = Decimal(row["stake_amount"] or "0")
+                    count = Decimal(row["stake_count"] or "0")
+                    self.exact_amounts[key] = value if count > 0 and value > 0 else None
         for r in lv.itertuples():
             amt = None if pd.isna(r.stake_amount) else float(r.stake_amount)
             cnt = None if pd.isna(r.stake_count) else float(r.stake_count)
@@ -265,8 +278,9 @@ _BONUS_MODE_ALIASES = {
 
 
 def get_prize_table(issue: int, mode: str = "official",
-                    snapshot: Optional[OfficialSnapshot] = None
-                    ) -> Dict[Condition, int]:
+                    snapshot: Optional[OfficialSnapshot] = None, *,
+                    exact=False, active_bonus_levels=None
+                    ) -> Dict[Condition, int | Decimal]:
     """返回 {(前区命中, 后区命中): 单注奖金（元）}。
 
     mode:
@@ -280,6 +294,28 @@ def get_prize_table(issue: int, mode: str = "official",
       legacy_config       旧的 config 静态表（仅供复现历史结论，已知有误）
     """
     issue = int(issue)
+    if exact:
+        if (mode != "official" or snapshot is None or not snapshot.explicit
+                or not snapshot.has(issue) or active_bonus_levels is None):
+            raise ValueError("exact mode requires explicit official snapshot and active levels")
+        conditions = LEVEL_CONDITIONS[era_of(issue)]
+        if not set(active_bonus_levels).issubset(conditions):
+            raise ValueError("invalid bonus levels")
+        table = {}
+        for level, hits in conditions.items():
+            amount = snapshot.exact_amounts.get((issue, level))
+            if level in active_bonus_levels:
+                extra = snapshot.exact_amounts.get((issue, BONUS_LEVELS[level]))
+                if extra is None:
+                    raise ValueError(f"{issue} missing bonus for {level}")
+                if amount is not None:
+                    amount += extra
+            # Unpaid floating levels may be absent. Settlement checks every hit.
+            if amount is not None:
+                table.update(dict.fromkeys(hits, amount))
+        return table
+    if active_bonus_levels is not None:
+        raise ValueError("per-level eligibility requires exact mode")
     if mode == "legacy_config":
         return _legacy_config_table(issue)
     snap = snapshot if snapshot is not None else get_snapshot()

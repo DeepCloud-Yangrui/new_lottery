@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 import streamlit as st
+from tools.forecast_summary import summarize_forecasts
 
 DATA = Path(__file__).resolve().parent / "outputs" / "next_5plus12"
 MODELS = {"N": "神经网络 · 主模型", "F": "平滑频次", "R": "随机森林", "U": "均匀基线"}
@@ -37,14 +38,53 @@ def read_issue(root, issue):
     return record, pd.DataFrame(matrix, index=pd.Index(range(1,36),name="前区号码"))
 
 
+def render_summary(summary):
+    counts = summary["counts"]
+    cols = st.columns(4)
+    for col, key, label in zip(cols, ("verified","local","pending","invalid"),
+                               ("严格前瞻","仅本机时间","待评分","异常")):
+        col.metric(label, counts[key])
+    st.caption("无独立时间凭据。累计曲线只描述按需记录，可能有选择偏差。未接入收益结算。")
+    if summary["exclusions"]:
+        with st.expander("查看待评与异常原因"):
+            st.dataframe(pd.DataFrame(summary["exclusions"]), hide_index=True)
+    groups = summary["groups"]
+    if not groups:
+        st.info("暂无通过复核的已评分记录。")
+        return
+    key = st.selectbox("代码版本 / 配置",list(groups),
+                      format_func=lambda s:" / ".join(x[:12] for x in s.split("/")))
+    data = groups[key]
+    last = data[-1]
+    st.subheader(f"累计 {len(data)} 期 · 截至第 {last['issue']} 期")
+    st.dataframe(pd.DataFrame([{"策略":name, "平均命中":last[m]["mean_hits"],
+                                "Brier":last[m]["brier"],"相对均匀增益":last[m]["gain"],
+                                **{f"中{i}":n for i,n in enumerate(last[m]["distribution"])}}
+                               for m,name in MODELS.items()]),hide_index=True)
+    label = st.radio("累计均值",["前区命中","Brier","均匀减模型"],horizontal=True)
+    metric, base = {"前区命中":("mean_hits",5/7),"Brier":("brier",6/49),
+                    "均匀减模型":("gain",0)}[label]
+    df = pd.DataFrame([{**{name:r[m][metric] for m,name in MODELS.items()},"理论基准":base}
+                       for r in data],index=[str(r["issue"]) for r in data])
+    st.line_chart(df)
+
+
 def render(root=DATA):
     st.caption("超级大乐透　/　预测研究")
     st.title("5+12 预测看板")
+    summary = summarize_forecasts(root)
+    if st.radio("视图",["单期记录","累计验证"],horizontal=True)=="累计验证":
+        render_summary(summary)
+        return
     issues = sorted((int(p.stem) for p in root.glob("*.json") if p.stem.isdecimal()), reverse=True)
     if not issues:
         st.info("还没有已保存的预测。请先在研究服务器运行预测入口，再刷新本页。")
         return
     issue = st.selectbox("预测期号", issues, format_func=lambda i:f"第 {i} 期")
+    for item in summary["exclusions"]:
+        if item["issue"] == issue and item["reason"] != "待评分":
+            st.error(f"本期隔离，{item['reason']}")
+            return
     try:
         r,probs=read_issue(root,issue)
         close=datetime.fromisoformat(r["sale_after"]["row"]["lotterySaleEndtime"]).replace(tzinfo=ZoneInfo("Asia/Shanghai"))

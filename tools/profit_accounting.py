@@ -34,6 +34,7 @@ import datetime as _dt
 import json
 import os
 from dataclasses import dataclass, field, asdict
+from decimal import Decimal
 from typing import Dict, Iterable, List, Optional, Sequence
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -151,6 +152,42 @@ def _table_and_label(issue: int, rule_snapshot, snapshot):
         if snapshot.has(int(issue)):
             return tbl, SRC_OFFICIAL, False, None
     return tbl, SRC_BASE_ESTIMATE, True, None
+
+
+def exact_tax(gross: Decimal, tax_policy: TaxPolicy) -> Decimal:
+    """V4 merged scenario, without intermediate rounding."""
+    if gross <= tax_policy.threshold:
+        return Decimal(0)
+    return gross * Decimal(str(tax_policy.rate))
+
+
+def settle_period_exact(issue: int, group_hits: list[int], *, snapshot,
+                        active_bonus_levels: frozenset[str], tax_policy: TaxPolicy) -> dict:
+    if not group_hits or any(type(k) is not int or not 0 <= k <= 5 for k in group_hits):
+        raise ValueError("invalid front hits")
+    table = pr.get_prize_table(issue, mode="official", snapshot=snapshot, exact=True,
+                               active_bonus_levels=active_bonus_levels)
+    levels = {}
+    taxes = Decimal(0)
+    for k in group_hits:
+        subtotal = Decimal(0)
+        for back, count in BACK_HIT_TICKETS.items():
+            level = pr.level_of(issue, k, back)
+            if not level:
+                continue
+            if (k, back) not in table:
+                raise ValueError(f"{issue} missing paid amount for {level}")
+            award = count * table[k, back]
+            levels[level] = levels.get(level, Decimal(0)) + award
+            subtotal += award
+        taxes += exact_tax(subtotal, tax_policy)
+    gross = sum(levels.values(), Decimal(0))
+    if tax_policy != TAX_PRE_2024_PER_TICKET and tax_policy.combine != "per_ticket":
+        taxes = exact_tax(gross, tax_policy)
+    cost = COST_PER_GROUP * len(group_hits)
+    return dict(issue=issue, gross=gross, gross_by_level=levels, cost=cost, tax=taxes,
+                tax_policy=tax_policy.name, tax_certainty=tax_policy.certainty,
+                net=gross-taxes, profit=gross-taxes-cost, roi=(gross-taxes-cost)/cost)
 
 
 def settle_period(issue: int,

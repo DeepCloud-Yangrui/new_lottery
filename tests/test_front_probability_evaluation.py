@@ -496,9 +496,9 @@ def test_code_hash_is_content_sensitive(monkeypatch):
     assert ev.code_hash() != base
 
 
-def test_dataset_fingerprint_reflects_content_not_config():
+def test_dataset_fingerprint_reflects_content_not_config(tmp_path):
     """数据指纹取自 X/y/issues 内容，不依赖配置是否写了 sha256（更不能是占位串）。"""
-    csv = make_csv(tmp_path_csv := "/tmp/f1_fp_probe.csv")
+    csv = make_csv(tmp_path / "f1_fp_probe.csv")
     cfg = tiny_config(csv)
     ds = small_dataset(cfg)
     fp = ev.dataset_fingerprint(ds)

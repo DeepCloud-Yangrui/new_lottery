@@ -1,0 +1,72 @@
+{
+  "plan": "docs/superpowers/plans/2026-12-19-5plus12-v9-factors.md",
+  "plan_hash": "1deafdd156557fdf8e5d60fccd0ea89324f6282032c805ad85017666b4c7c1db",
+  "scope": "C conditional",
+  "seed": [
+    20261219,
+    9
+  ],
+  "tie": 20261013,
+  "rounds": 9999,
+  "resamples": 4999,
+  "block": 20,
+  "alpha": 0.05,
+  "start": 2060,
+  "n": 800,
+  "fold": 200,
+  "cpu": 8,
+  "cpu_hours": 12,
+  "gpu_hours": 8,
+  "bytes": 5368709120,
+  "history": "data/dlt/data.csv",
+  "inputs": {
+    "configs/front_probability_f1.json": "c5694e6f3d24f2513d300abb0945ba15bedffbbbdd4e6187c91e2ebd1dba8478",
+    "outputs/v8/v8-01/ledger.csv": "02972c110e7559145cb3405e72c30b80244a138fab5d348a6520f388aec18a2e",
+    "data/dlt/data.csv": "2082a591a7724bf9114614a3d3fcd58b45dfb6414b3edf40d01ad5b9693f90b4"
+  },
+  "prefixes": [
+    2060,
+    2100,
+    2140,
+    2180,
+    2220,
+    2260,
+    2300,
+    2340,
+    2380,
+    2420,
+    2460,
+    2500,
+    2540,
+    2580,
+    2620,
+    2660,
+    2700,
+    2740,
+    2780,
+    2820
+  ],
+  "masks": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      105
+    ],
+    [
+      105,
+      210
+    ],
+    [
+      210,
+      245
+    ],
+    [
+      245,
+      252
+    ]
+  ],
+  "round_digits": 11
+}

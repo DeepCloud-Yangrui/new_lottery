@@ -1,0 +1,91 @@
+{
+  "protocol": "V4-20261217",
+  "packages": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "simulation_only": true,
+  "seed": 20261217,
+  "limits_seconds": {
+    "A": 1800,
+    "B": 3600,
+    "C": 28800,
+    "D": 900
+  },
+  "max_output_bytes": 5368709120,
+  "threads": 8,
+  "inputs": {
+    "history": [
+      "data/dlt/data.csv",
+      "2082a591a7724bf9114614a3d3fcd58b45dfb6414b3edf40d01ad5b9693f90b4"
+    ],
+    "draws": [
+      "outputs/2026-10-13_5plus12_v3_bonus/data/official_dlt_draws.csv",
+      "1256eb9131ba8480250fe9d6c475ed3bde9a4424c8f6e31d990d662a36dac711"
+    ],
+    "levels": [
+      "outputs/2026-10-13_5plus12_v3_bonus/data/official_dlt_prize_levels.csv",
+      "6cc7850e1402301ed8fae2a054a017d202b33c1cd82a64d366e99545d49a6f37"
+    ],
+    "predictions": [
+      "outputs/f1_front_probability_20261014_1cbb4d7/predictions.jsonl",
+      null
+    ],
+    "f1": [
+      "configs/front_probability_f1.json",
+      null
+    ],
+    "activity": [
+      "configs/v4_bonus_levels.csv",
+      "4f9bff2454d0f1ce49a3107c90328606c10387762f13eaa6db80682ceb0db019"
+    ]
+  },
+  "requires": {
+    "A": [
+      "draws",
+      "levels",
+      "activity",
+      "predictions"
+    ],
+    "B": [
+      "history"
+    ],
+    "C": [
+      "history",
+      "f1",
+      "predictions"
+    ],
+    "D": []
+  },
+  "A": {
+    "blocks": [
+      20,
+      50
+    ],
+    "resamples": 2000
+  },
+  "B": {
+    "n": 2860,
+    "rounds": 9999,
+    "smoke": 10,
+    "stream": 1,
+    "alpha": 0.05,
+    "tests": [
+      "frequency",
+      "pair",
+      "overlap"
+    ]
+  },
+  "C": {
+    "rounds": 99,
+    "smoke": 1,
+    "stream": 2,
+    "models": "UFLRN",
+    "cutoff": 19
+  },
+  "D": {
+    "root": "outputs/next_5plus12"
+  }
+}

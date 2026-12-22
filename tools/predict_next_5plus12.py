@@ -1,6 +1,5 @@
 """On-demand 5+12 research forecast. Run from the repository root on Linux."""
 import argparse
-import fcntl
 import hashlib
 import html
 import json
@@ -222,7 +221,13 @@ def locked_run(args):
     from tools.front_probability_mlp import load_mlp_candidate
     ROOT.mkdir(parents=True,exist_ok=True)
     with (ROOT/'run.lock').open('a') as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX)
+        if os.name == "nt":
+            import msvcrt
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock,fcntl.LOCK_EX)
         if args.issue and (ROOT/f'{args.issue}.json').exists():
             return json.loads((ROOT/f'{args.issue}.json').read_bytes())
         folder=Path(tempfile.mkdtemp(prefix='run-',dir=ROOT))
