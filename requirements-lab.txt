@@ -1,0 +1,6 @@
+# Python 3.11. Install alongside the fixed research environment in an isolated venv.
+fastapi==0.165.0
+uvicorn==0.53.0
+httpx==0.27.0
+pydantic==2.13.5
+starlette==1.10.0
