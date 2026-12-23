@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { preview, dependent, includesDate } from "./control.mjs";
 import "./style.css";
+import { Connect, LinkBadge, managed } from "./Connect";
 
 const Plot = lazy(() => import("./plot"));
 type Draw = {
@@ -189,7 +190,7 @@ function Home({ s, go, act }: Props) {
   return (
     <>
       <article className="hero">
-        <div className="eyebrow">DLT　 /　 RESEARCH LAB　　11.0</div>
+        <div className="eyebrow">DLT　 /　 RESEARCH LAB　　11.1</div>
         <h1>前区多因子研究台</h1>
         <p>查看开奖历史，验证概率模型。每个实验都有独立的数据边界。</p>
         <div className="flex">
@@ -1224,10 +1225,17 @@ function App() {
       <div className="login">
         <section>
           <Orbit size={39} />
-          <div className="eyebrow">PRIVATE ACCESS　 /　 V11</div>
+          <div className="eyebrow">PRIVATE ACCESS　 /　 V11.1</div>
           <h1>大乐透研究台</h1>
           {token ? (
             <p>正在连接研究服务器…</p>
+          ) : managed ? (
+            <button
+              className="primary"
+              onClick={() => location.assign("/connect")}
+            >
+              返回连接中心
+            </button>
           ) : (
             <form
               onSubmit={(e) => {
@@ -1254,6 +1262,11 @@ function App() {
           {error && (
             <p className="amber">
               {error} <button onClick={() => location.reload()}>刷新</button>
+              {managed && token && (
+                <button onClick={() => location.assign("/connect")}>
+                  连接中心
+                </button>
+              )}
             </p>
           )}
         </section>
@@ -1268,7 +1281,7 @@ function App() {
           <Orbit />
           大乐透研究台
         </div>
-        <small className="eyebrow">WORKSPACE　/　11</small>
+        <small className="eyebrow">WORKSPACE　/　11.1</small>
         <nav>
           {pages.map((name, i) => {
             const Icon = icons[i];
@@ -1301,9 +1314,13 @@ function App() {
             {s.synthetic ? "合成演示数据" : "模型实验室"}　/　{pages[page]}
           </span>
           <div className="flex">
-            <span className={s.worker ? "status" : "muted"}>
-              {s.worker ? "工作进程在线" : "工作进程离线"}
-            </span>
+            {managed ? (
+              <LinkBadge refresh={load} />
+            ) : (
+              <span className={s.worker ? "status" : "muted"}>
+                {s.worker ? "工作进程在线" : "工作进程离线"}
+              </span>
+            )}
             <button title="刷新页面数据" onClick={load}>
               <RotateCw />
             </button>
@@ -1354,4 +1371,11 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  managed &&
+    (location.pathname === "/connect" || !sessionStorage.getItem("lab")) ? (
+    <Connect />
+  ) : (
+    <App />
+  ),
+);

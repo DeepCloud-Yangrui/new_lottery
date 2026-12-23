@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.gzip import GZipMiddleware
 
 from lab import storage as s, jobs, model as m
 
@@ -27,6 +28,7 @@ async def lifespan(app):
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=4)
 
 
 @app.middleware("http")
@@ -58,6 +60,21 @@ async def protect(request: Request, call_next):
 @app.exception_handler(ValueError)
 async def invalid(request, exc):
     return JSONResponse({"detail": str(exc)}, 400)
+
+
+def health_summary():
+    heartbeat = s.ROOT / "heartbeat"
+    return {
+        "worker": heartbeat.exists() and time.time() - heartbeat.stat().st_mtime < 180,
+        "cutoff": s.CUTOFF,
+        "synthetic": s.API.startswith("合成"),
+    }
+
+
+@app.get("/api/health")
+def health():
+    """Check authentication and worker availability without loading draw history."""
+    return health_summary()
 
 
 @app.get("/api/state")
@@ -116,20 +133,16 @@ def state():
                          ON f.version=v.id WHERE v.selected=1 AND f.issue>(SELECT MAX(issue) FROM draws)
                          ORDER BY f.issue DESC LIMIT 1"""
         ).fetchone()
-        heartbeat = s.ROOT / "heartbeat"
-        worker = heartbeat.exists() and time.time() - heartbeat.stat().st_mtime < 180
         return dict(
             draws=draws,
             versions=versions,
             jobs=tasks,
-            cutoff=s.CUTOFF,
+            **health_summary(),
             defaults=m.DEFAULT,
-            synthetic=s.API.startswith("合成"),
             ids=m.IDS,
             names=m.LABELS,
             pairs=m.PAIRS,
             pending=rev,
-            worker=worker,
             sync=json.loads(batch[1]) if batch else {},
             success=success[0] if success else None,
             prediction=(

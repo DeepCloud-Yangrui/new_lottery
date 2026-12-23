@@ -14,6 +14,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(s, "ROOT", tmp_path)
     with TestClient(app, base_url="http://localhost") as client:
         assert client.get("/api/state").status_code == 401
+        assert client.get("/api/health").status_code == 401
         client.headers["Authorization"] = "Bearer " + app.state.token
         yield client
 
@@ -25,6 +26,17 @@ def seed(con):
             "INSERT INTO draws VALUES(?,?,?,?,?)",
             (7001 + idx, day, "[1,2,3,4,5,2,3]", 1, "{}"),
         )
+
+
+def test_lightweight_health(client, monkeypatch):
+    def no_database():
+        raise AssertionError("health must not query history")
+
+    monkeypatch.setattr(s, "db", no_database)
+    d = client.get("/api/health").json()
+    assert d == {"cutoff": "2026-10-31", "worker": False, "synthetic": False}
+    (s.ROOT / "heartbeat").touch()
+    assert client.get("/api/health").json()["worker"] is True
 
 
 def test_access(client):
