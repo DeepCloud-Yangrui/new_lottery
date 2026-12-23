@@ -1,0 +1,33 @@
+{
+  "scope": "C",
+  "plan": "docs/superpowers/plans/2026-12-21-5plus12-v10-replay.md",
+  "pins": {
+    "docs/superpowers/plans/2026-12-21-5plus12-v10-replay.md": "d1153da23b00a8446293f336ecf8ae37372c11ab8f7656078188ce21e7056299",
+    "outputs/v9/M1/manifest.json": "931aea4e32acca623d44bf789277ab6bdb656a3b64629ebe5d4465de601eb78d",
+    "outputs/v9/S2/manifest.json": "89d98f4057b4fe51e0a2bdaeb536f5d9cca243f948d54d5fc88c4eba5fe7d10f"
+  },
+  "seed": [
+    20261221,
+    10
+  ],
+  "training": [
+    17,
+    42,
+    2026
+  ],
+  "trials": 3,
+  "rounds": 199,
+  "gpu_seconds": 57600,
+  "base_cpu_seconds": 21600,
+  "extension_cpu_seconds": 43200,
+  "observed": [
+    19,
+    13,
+    12,
+    11,
+    17
+  ],
+  "alpha": 0.05,
+  "interaction_rounds": 9999,
+  "model_rounds": 999
+}

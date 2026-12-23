@@ -1,0 +1,12 @@
+{
+  "data/dlt/data.csv": "2082a591a7724bf9114614a3d3fcd58b45dfb6414b3edf40d01ad5b9693f90b4",
+  "data/dlt/official_dlt_draws.csv": "0c8eedda29d38a80fc61f1dffc467d35f1d7cca06eae809a9c6ebaad26335d57",
+  "data/dlt/official_dlt_prize_levels.csv": "e083287f4a22203bb98bcd62bedc5501efd275abafe1fa49cf62ddec850bfe11",
+  "outputs/2026-10-13_5plus12_correction_r2/corrections/pool_conditional_v2_withpools.json": "6d51393dded3d957eaefd1f915f31db91581b901c8811f8b035093700e3ba1cc",
+  "outputs/2026-10-13_5plus12_correction_r2/corrections/SUMMARY.json": "369aaa913f506921aba78c53b85d4f23c6881a8ee9bd95a9a20011f409b6fb42",
+  "outputs/2026-10-13_5plus12_correction_r3/corrections/power_v3.json": "10dfe3d61a1c3ae9db54d02ea43bb3155f803113bb609ef445ab2105e75988cd",
+  "outputs/2026-10-13_5plus12_profitability_verification/data/official_dlt_draws.csv": "0c8eedda29d38a80fc61f1dffc467d35f1d7cca06eae809a9c6ebaad26335d57",
+  "outputs/2026-10-13_5plus12_profitability_verification/data/official_dlt_prize_levels.csv": "e083287f4a22203bb98bcd62bedc5501efd275abafe1fa49cf62ddec850bfe11",
+  "outputs/2026-10-13_5plus12_v3_bonus/data/official_dlt_draws.csv": "1256eb9131ba8480250fe9d6c475ed3bde9a4424c8f6e31d990d662a36dac711",
+  "outputs/2026-10-13_5plus12_v3_bonus/data/official_dlt_prize_levels.csv": "6cc7850e1402301ed8fae2a054a017d202b33c1cd82a64d366e99545d49a6f37"
+}

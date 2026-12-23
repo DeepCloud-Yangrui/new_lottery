@@ -5,6 +5,7 @@ __pycache__/
 
 # Virtual environments
 .venv/
+.venv-lab/
 venv/
 env/
 ENV/
@@ -41,6 +42,18 @@ model/
 # Project outputs (backtest reports, grid results, inference outputs)
 outputs/*.csv
 outputs/*.json
+
+# Research artifacts are transferred separately with a SHA256 manifest.
+outputs/**
+handoff/
+web/node_modules/
+web/dist/
+*.sqlite*
+*.db
+.env
+.env.*
+*.pem
+.playwright/
 
 # If you later want to version small sample data, put it under: data_sample/
 # and add a rule like: !data_sample/
