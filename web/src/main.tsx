@@ -67,6 +67,7 @@ type State = {
   names: string[];
   pairs: number[][];
   prediction: any;
+  simulation: any;
   sync: any;
   success: string;
   pending: number[];
@@ -88,7 +89,8 @@ const icons = [
 const jobs = {
   sync: "同步数据",
   train: "模型训练",
-  predict: "生成预测",
+  predict: "严格核验",
+  simulate: "研究模拟",
   score: "预留期评估",
 };
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -181,8 +183,9 @@ function Stat({ name, value, hint }: { name: string; value: any; hint: any }) {
   );
 }
 function Home({ s, go, act }: Props) {
+  const [simulate, setSimulate] = useState(!s.prediction);
   const v = s.versions.find((v) => v.active),
-    p = s.prediction,
+    p = simulate ? s.simulation : s.prediction,
     recent = s.draws[0],
     n = reserved(s).length;
   const [index, setIndex] = useState<number | null>(null);
@@ -232,19 +235,61 @@ function Home({ s, go, act }: Props) {
             <Activity />
             下一期概率
           </h2>
-          <button
-            disabled={!v || busy(s) || !ready(s)}
-            onClick={() => act("job/predict", { version: v?.id })}
-          >
-            核验并生成预测
-          </button>
+          <div className="forecast-modes" role="group" aria-label="预测模式">
+            {[true, false].map((mode) => (
+              <button
+                key={String(mode)}
+                aria-pressed={simulate === mode}
+                onClick={() => {
+                  setSimulate(mode);
+                  setIndex(null);
+                }}
+              >
+                {mode ? "研究模拟" : "严格核验"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="spread forecast-action">
+          <div>
+            <strong>
+              {recent ? `输入截至 ${recent.issue} 期 · ${recent.day}` : "请先同步数据"}
+              {v && `　模型 ${v.id}`}
+            </strong>
+            <p>
+              {simulate
+                ? "仅模拟下一次开奖，不核验在售期号和停售时间，不计入正式前瞻。"
+                : "仅在官方在售期号和停售时间核验通过后保存预测。"}
+            </p>
+            <small>
+              {s.pending.length
+                ? "历史数据有待复核的修订，暂时无法计算。"
+                : `使用已同步的开奖历史（含 ${n} 期预留数据），记录输入用途，不训练、不评分。`}
+            </small>
+          </div>
+          {simulate ? (
+            <button
+              className="primary"
+              disabled={!v || busy(s) || !ready(s) || !!p}
+              onClick={() => act("job/simulate", { version: v?.id, through: recent.issue })}
+            >
+              {p ? "当前模拟已保存" : "生成模拟结果"}
+            </button>
+          ) : (
+            <button
+              disabled={!v || busy(s) || !ready(s)}
+              onClick={() => act("job/predict", { version: v?.id })}
+            >
+              核验并生成预测
+            </button>
+          )}
         </div>
         <p>前区单号边际概率　·　均匀参考 14.29%　·　合计 5</p>
         {p ? (
           <>
             <div className="spread">
               <strong>
-                第 {p.issue} 期 · {p.version}
+                {simulate ? "研究模拟 · 未核验期号" : `第 ${p.issue} 期`} · {p.version}
               </strong>
               <small>
                 输入截至 {p.through} 期　{time(p.stamp)}
@@ -284,8 +329,10 @@ function Home({ s, go, act }: Props) {
         ) : (
           <div className="empty">
             <Orbit size={38} />
-            <h3>{v ? "尚未生成当前期预测" : "等待首个模型"}</h3>
-            只在官方在售期及截止时间核验通过后生成。
+            <h3>{!v ? "等待首个模型" : simulate ? "尚未生成模拟结果" : "尚未生成当前期预测"}</h3>
+            {simulate
+              ? "生成后可查看 35 个前区号码的概率、排名前五的号码和因子贡献。"
+              : "未查到在售期时，可手动切换到研究模拟。"}
           </div>
         )}
       </section>
@@ -1273,7 +1320,9 @@ function App() {
       </div>
     );
   const Body = [Home, Sync, HistoryView, Training, Compare][page],
-    task = s.jobs[0];
+    task = s.jobs[0],
+    missingSchedule = task?.kind === "predict" && task.state === "failed" &&
+      /双源公告日程|两份公告也未覆盖/.test(task.progress);
   return (
     <div className="shell">
       <aside>
@@ -1338,7 +1387,9 @@ function App() {
             role="status"
           >
             <span>
-              #{task.id}　{jobs[task.kind]}　·　{task.progress}
+              #{task.id}　{jobs[task.kind]}　·　{missingSchedule
+                ? "当时未能核实在售期和停售时间，未保存预测。可在研究概览中手动生成模拟结果。"
+                : task.progress}
               {task.result?.added != null
                 ? "　新增 " + task.result.added + " 期"
                 : ""}
@@ -1350,7 +1401,7 @@ function App() {
               </button>
             ) : (
               ["cancelled", "failed"].includes(task.state) &&
-              task.kind !== "score" && (
+              !missingSchedule && !["score", "simulate"].includes(task.kind) && (
                 <button onClick={() => act("retry/" + task.id, {})}>
                   重试
                 </button>

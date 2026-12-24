@@ -34,6 +34,8 @@ CREATE TABLE IF NOT EXISTS scores(
  version TEXT, issue INTEGER, stamp TEXT, record TEXT, PRIMARY KEY(version,issue));
 CREATE TABLE IF NOT EXISTS forecasts(
  version TEXT, issue INTEGER, stamp TEXT, record TEXT, PRIMARY KEY(version,issue));
+CREATE TABLE IF NOT EXISTS simulations(
+ version TEXT, through INTEGER, stamp TEXT, record TEXT, PRIMARY KEY(version,through));
 """
 
 

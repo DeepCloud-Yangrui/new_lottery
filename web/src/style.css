@@ -153,6 +153,31 @@ button.primary:hover:not(:disabled) {
 .spread {
   justify-content: space-between;
 }
+.forecast-modes {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.forecast-modes button {
+  border: 0;
+  background: transparent;
+  color: var(--soft);
+}
+.forecast-modes button[aria-pressed="true"] {
+  color: var(--mint);
+  background: #11343d;
+}
+.forecast-action {
+  margin: 18px 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: #15263b;
+}
+.forecast-action p {
+  margin: 4px 0;
+}
 .row {
   padding: 13px 0;
   border-bottom: 1px solid var(--edge);

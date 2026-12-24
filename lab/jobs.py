@@ -25,6 +25,19 @@ def version(con, name):
     return json.loads(row["meta"]), json.loads(row["artifact"])
 
 
+def check_simulation(con, body):
+    current = con.execute(
+        "SELECT id,(SELECT MAX(issue) FROM draws) FROM versions WHERE selected=1"
+    ).fetchone()
+    if (
+        type(body["through"]) is not int
+        or not current
+        or tuple(current) != (body["version"], body["through"])
+    ):
+        raise ValueError("当前模型或最新开奖已变化，请刷新后重新确认模拟输入")
+    s.ready(con)
+
+
 def enqueue(con, kind, body):
     if kind == "sync" and body in ({}, {"full": True}):
         pass
@@ -41,6 +54,9 @@ def enqueue(con, kind, body):
         m.config(body["params"])
         rows, _ = s.selection(con, body["extra"])
         body = dict(body, signature=s.digest(s.dump(rows)))
+    elif kind == "simulate" and set(body) == {"version", "through"}:
+        check_simulation(con, body)
+        version(con, body["version"])
     elif kind in ("score", "predict") and set(body) == {"version"}:
         meta, _ = version(con, body["version"])
         s.ready(con)
@@ -205,6 +221,28 @@ def replay(body, progress):
     return save
 
 
+def simulate(body, progress):
+    progress("根据已同步开奖计算前区概率")
+    v, through = body["version"], body["through"]
+    with s.db() as c:
+        check_simulation(c, body)
+        _, model = version(c, v)
+        history = s.rows(c)
+    s.check_order(history)
+    rec = m.simulation(model, history)
+
+    def save(c):
+        check_simulation(c, body)
+        c.execute(
+            "INSERT OR IGNORE INTO simulations VALUES(?,?,?,?)",
+            (v, through, s.stamp(), s.dump(rec)),
+        )
+        s.record(c, [r["issue"] for r in history if r["day"] > s.CUTOFF], "模拟输入", v)
+        return dict(version=v, through=through)
+
+    return save
+
+
 def predict(body, progress):
     from tools.predict_next_5plus12 import DIGITAL, status, sale
 
@@ -264,6 +302,8 @@ def process():
             finish = build(body, progress, job)
         elif kind == "score":
             finish = replay(body, progress)
+        elif kind == "simulate":
+            finish = simulate(body, progress)
         else:
             finish = predict(body, progress)
         with s.db(True) as c:
@@ -288,6 +328,7 @@ def process():
                 "sync": "未能取得完整官方记录，旧数据已保留",
                 "train": "训练未完成，原模型已保留，请检查参数或服务日志",
                 "predict": "在售状态核对失败，未发布预测",
+                "simulate": "模拟计算失败，请检查模型和开奖历史",
                 "score": "评估未完成，请检查服务日志",
             }[kind]
         )

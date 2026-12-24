@@ -152,11 +152,17 @@ def scheduled_slot(last, when, issue):
         end=datetime.combine(day,datetime.min.time(),CST).replace(hour=21)
         if start<=when<end and t-1==last and issue in (None,t):
             return t,start,end
-    raise ValueError('无覆盖当前时刻且与最新开奖一致的双源公告日程')
+    raise ValueError('未查到有效的在售期和停售时间，现有两份公告也未覆盖当前时段')
 
 
 def status(url, last, issue):
     obj = get(url)
+    if not isinstance(obj, dict) or obj.get('success') is False:
+        raise ValueError('官方在售查询失败，请稍后重试')
+    if url == DIGITAL:
+        latest = obj.get('value', {}).get('dlt') or {}
+        if latest.get('lotteryDrawResult') and int(latest['lotteryDrawNum']) != last:
+            raise ValueError('官方最新开奖与本地记录不一致，请先同步数据')
     def visit(v):
         if isinstance(v, dict):
             if 'lotterySaleBeginTime' in v:

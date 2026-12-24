@@ -94,7 +94,22 @@ try {
   await page.getByText(/共 6 期可回放/).waitFor();
   await btn("切换到此版").click();
   await btn("研究概览").click();
+  await btn("严格核验").click();
+  await btn("核验并生成预测").click();
+  await page.getByText(/当时未能核实在售期/).waitFor();
+  assert.equal(await btn("重试").count(), 0);
+  await btn("研究模拟").click();
+  await btn("生成模拟结果").click();
+  await page.getByText(/研究模拟 · 未核验期号 · R3/).waitFor();
+  await page.locator(".chart canvas").waitFor();
+  assert.equal(await page.getByRole("button", { name: / · .*%/ }).count(), 5);
+  await btn("严格核验").click();
+  await text("尚未生成当前期预测").waitFor();
+  await btn("研究模拟").click();
   await snap("home");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await snap("simulation-mobile");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
   assert.deepEqual(errors, []);
   console.log("Synthetic browser flow passed");
 } finally {

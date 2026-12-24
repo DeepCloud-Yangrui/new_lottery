@@ -57,7 +57,7 @@ if __name__ == "__main__":
         jobs.ev.payouts = lambda *_: lambda i, k: 5.0
         jobs.code_version = lambda: "synthetic"
         jobs.predict = lambda *_: (_ for _ in ()).throw(
-            ValueError("合成环境不连接官方接口")
+            ValueError("无覆盖当前时刻且与最新开奖一致的双源公告日程")
         )
         st.init()
         (st.ROOT / "access.key").write_text("synthetic-fixture-only-" * 2)

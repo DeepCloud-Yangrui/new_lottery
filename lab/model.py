@@ -194,12 +194,21 @@ def infer(model, feat):
 def prediction(model, rows, target):
     if rows[-1]["issue"] >= target:
         raise ValueError("目标期必须晚于输入")
-    p, c = infer(model, features(encode(rows), target))
+    return _projection(model, rows, target, target)
+
+
+def simulation(model, rows):
+    # No verified target. Break ties deterministically using the input boundary.
+    return _projection(model, rows, None, rows[-1]["issue"])
+
+
+def _projection(model, rows, target, tie_key):
+    p, c = infer(model, features(encode(rows), tie_key))
     return dict(
         issue=target,
         through=rows[-1]["issue"],
         p=p.tolist(),
-        top=top5_from_probabilities(p, target),
+        top=top5_from_probabilities(p, tie_key),
         names=model["names"],
         contributions=c.tolist(),
     )

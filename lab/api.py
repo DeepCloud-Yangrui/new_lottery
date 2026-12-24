@@ -133,8 +133,16 @@ def state():
                          ON f.version=v.id WHERE v.selected=1 AND f.issue>(SELECT MAX(issue) FROM draws)
                          ORDER BY f.issue DESC LIMIT 1"""
         ).fetchone()
+        sim = c.execute(
+            """SELECT f.version,f.stamp,f.record FROM simulations f JOIN versions v
+               ON f.version=v.id WHERE v.selected=1 AND f.through=(SELECT MAX(issue) FROM draws)
+               AND NOT EXISTS (SELECT 1 FROM revisions)"""
+        ).fetchone()
         return dict(
             draws=draws,
+            simulation=(
+                dict(version=sim[0], stamp=sim[1], **json.loads(sim[2])) if sim else None
+            ),
             versions=versions,
             jobs=tasks,
             **health_summary(),
@@ -201,6 +209,8 @@ def retry(job: int):
             "SELECT kind,request FROM jobs WHERE id=? AND state IN ('failed','cancelled')",
             (job,),
         ).fetchone()
+        if row and row[0] == "simulate":
+            raise ValueError("请在研究概览重新确认模拟输入")
         if not row or row[0] == "score":
             raise ValueError("评估需要重新确认")
         return {
